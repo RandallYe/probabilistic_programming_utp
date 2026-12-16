@@ -4,6 +4,8 @@ theory utp_iverson_bracket_examples
   imports "HOL.Series" "HOL-Analysis.Infinite_Sum" "UTP_prob_relations.utp_iverson_bracket" 
 begin 
 
+unbundle UTP_Syntax
+
 term "(($r\<^sup>> = C) \<and> ($a\<^sup>> = $a\<^sup><))\<^sub>e"
 
 declare [[show_types]]
@@ -79,17 +81,17 @@ term "$\<^bold>v\<^sup><"
 term "get\<^bsub>c\<^esub>" (* :: "'a StColor_scheme \<Rightarrow> color" *)
 term "($c\<^sup>> = Red)\<^sub>e"
 term "(($c\<^sup>> = Red) \<and> ($c\<^sup>< = Green))\<^sub>e"
-term "(($c\<^sup>> = Red) \<and> ($c\<^sup>< = Green))\<^sub>u ::color\<leftrightarrow>color"
+term "(($c\<^sup>> = Red) \<and> ($c\<^sup>< = Green))\<^sub>U ::StColor \<leftrightarrow> StColor"
 
 term "{(Green, Red)}"
 
 (* {(Green, Red)} *)
 definition red_green :: "StColor rel" where
-"red_green = (($c\<^sup>> = Red) \<and> ($c\<^sup>< = Green))\<^sub>u"
+"red_green = (($c\<^sup>> = Red) \<and> ($c\<^sup>< = Green))\<^sub>U"
 
 (* {(Gree, Red), (Gree, Yellow)} *)
 definition red_green2 :: "StColor rel" where
-"red_green2 = ((($c\<^sup>> = Red) \<and> ($c\<^sup>< = Green)) \<or> (($c\<^sup>> = Yellow) \<and> ($c\<^sup>< = Green)))\<^sub>u"
+"red_green2 = ((($c\<^sup>> = Red) \<and> ($c\<^sup>< = Green)) \<or> (($c\<^sup>> = Yellow) \<and> ($c\<^sup>< = Green)))\<^sub>U"
 
 term "get\<^bsub>c\<^esub> s"
 
@@ -125,31 +127,32 @@ term "((r := \<guillemotleft>C\<guillemotright>) \<or> (r := \<guillemotleft>D\<
 
 subsubsection \<open> Semantics \<close>
 term "(r := \<guillemotleft>C\<guillemotright>)"
-term "\<lbrakk> \<lbrakk>(r := \<guillemotleft>C\<guillemotright>)\<rbrakk>\<^sub>P \<rbrakk>\<^sub>\<I>"
+term "\<lbrakk>(r := \<guillemotleft>C\<guillemotright>)\<rbrakk>\<^sub>\<I>"
 
 term "(($r\<^sup>> = C) \<and> ($a\<^sup>> = $a\<^sup><))\<^sub>e"
-term "(($r\<^sup>> = C) \<and> ($a\<^sup>> = $a\<^sup><))\<^sub>u"
+term "(($r\<^sup>> = C) \<and> ($a\<^sup>> = $a\<^sup><))\<^sub>U"
 (* r := C *)
 definition "r0 = \<lbrakk>(($r\<^sup>> = C) \<and> ($a\<^sup>> = $a\<^sup><))\<^sub>e\<rbrakk>\<^sub>\<I>"
 (* r := D *)
 definition "r1 = \<lbrakk>(($r\<^sup>> = D) \<and> ($a\<^sup>> = $a\<^sup><))\<^sub>e\<rbrakk>\<^sub>\<I>"
-expr_ctr r0 r1
+expr_constructor r0 r1
 (* a := S *)
 definition "a0 = \<lbrakk>(($r\<^sup>> = $r\<^sup><) \<and> ($a\<^sup>> = S))\<^sub>e\<rbrakk>\<^sub>\<I>"
-expr_ctr a0
+expr_constructor a0
 (* a := F *)
 definition "a1 = \<lbrakk>(($r\<^sup>> = $r\<^sup><) \<and> ($a\<^sup>> = F))\<^sub>e\<rbrakk>\<^sub>\<I>"
-(*expr_ctr a1*)
-full_exprs
+(*expr_constructor a1*)
+(* full_exprs *)
 (* b01 = (if 1/2 then a := S else a := F) *)
 term "((1/2)*a0 + (1/2)*@a1)\<^sub>e"
-term "((1/2)*a0 + (1/2)*a1)\<^sub>e"
+(* Needs full_exprs, which is no longer available in Isabelle2025:
+term "((1/2)*a0 + (1/2)*a1)\<^sub>e" *)
 term "((1/2)*@a0 + (1/2)*@a1)\<^sub>e"
 definition "b01 = ((1/2)*a0 + (1/2)*@a1)\<^sub>e" 
 
 term "(f+0)\<^sub>e"
 term "\<lambda>s. (f s + 0)"
-expr_ctr b01
+expr_constructor b01
 term "r' = C"
 term "(c' = $a\<^sup><)"
 term "(\<Sum>\<^sub>\<infinity> r'. (\<lbrakk>((r' = C) \<and> (c' = $a\<^sup><))\<^sub>e\<rbrakk>\<^sub>\<I>))\<^sub>e"
@@ -172,15 +175,16 @@ term "(r0\<lbrakk>r',a'/r\<^sup>>,a\<^sup><\<rbrakk>)\<^sub>e"
 term "(b01\<lbrakk>r',a'/r\<^sup>>,a\<^sup><\<rbrakk>)\<^sub>e"
 
 definition "b0 = (\<Sum>\<^sub>\<infinity> r'. \<Sum>\<^sub>\<infinity> a'. ((r0\<lbrakk>r',a'/r\<^sup>>,a\<^sup><\<rbrakk>) * (b01\<lbrakk>r',a'/r\<^sup>>,a\<^sup><\<rbrakk>)))\<^sub>e"
-expr_ctr b0
+expr_constructor b0
 
 definition "b11 = (3/10*a0 + 7/10*@a1)\<^sub>e"
-expr_ctr b11
+expr_constructor b11
 (* b1 = ( r := D ; if 3/10 then a := S else a := F ) *)
 definition "b1 = (\<Sum>\<^sub>\<infinity> r'. \<Sum>\<^sub>\<infinity> a'. ((r1\<lbrakk>r',a'/r\<^sup>>,a\<^sup><\<rbrakk>) * (b11\<lbrakk>r',a'/r\<^sup>>,a\<^sup><\<rbrakk>)))\<^sub>e"
-expr_ctr b1
+expr_constructor b1
 
-term "b01\<or> b11"
+(* Disjunction is not defined on real-valued expressions:
+term "b01\<or> b11" *)
 
 definition "DWTA = ((3/5)*b0+(2/5)*b1)\<^sub>e"
 

@@ -198,6 +198,8 @@ proof
 qed
 
 lemma Ht_is_dist: "is_final_distribution Ht"
+  oops
+(* Unfinished proof attempt, commented out so that the theory builds.
   apply (simp add: dist_defs Ht_def)
   apply (simp add: expr_defs)
   apply (pred_auto)
@@ -255,8 +257,11 @@ next
   finally show "(\<Sum>\<^sub>\<infinity>s::srwstate. ?f1 s * ?f2 s * ((1::\<real>) / (2::\<real>)) ^ (t\<^sub>v s - (t + x)) / (2::\<real>)) = (1::\<real>)"
     by meson
 qed
+*)
 
 lemma Ht_is_fp: "\<F> (x\<^sup>< > 0)\<^sub>e (Pt move) (prfun_of_rvfun (Ht)) = prfun_of_rvfun (Ht)"
+  oops
+(* Unfinished proof attempt, commented out so that the theory builds.
   apply (simp add: Ht_def loopfunc_def)
   apply (simp add: pfun_defs srw_move_t)
   apply (subst rvfun_skip_inverse)
@@ -361,5 +366,7 @@ proof -
 
     show "(\<Sum>\<^sub>\<infinity>v\<^sub>0::srwstate. ?f v\<^sub>0) * (2::\<real>) = ((1::\<real>) / (2::\<real>)) ^ (t\<^sub>v' - (t + x))"
   qed
+*)
+
 
 end

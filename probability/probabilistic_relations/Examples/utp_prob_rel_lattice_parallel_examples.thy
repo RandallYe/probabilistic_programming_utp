@@ -36,7 +36,7 @@ lemma "(((if\<^sub>p 1/3 then b := False else b := True) \<parallel> (if\<^sub>p
   apply (subst prfun_pchoice_assigns_inverse_c')
   apply (simp only: b_assign_rel)
   apply (simp only: pparallel_def)
-  apply (simp add: expr_defs rel lens_defs prod.case_eq_if alpha_splits dist_defs)
+  apply (simp add: expr_defs rel lens_defs b_def prod.case_eq_if alpha_splits dist_defs)
   apply (rule HOL.arg_cong[where f="prfun_of_rvfun"])
   apply (simp add: ureal_defs r1_3)
   apply (subst fun_eq_iff, rule allI)

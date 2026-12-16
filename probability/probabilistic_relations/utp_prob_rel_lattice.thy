@@ -102,7 +102,7 @@ instance
   apply (smt (verit, best) monoid.right_neutral mult.left_commute mult.monoid_axioms times_ureal.rep_eq ureal2ereal_inverse)
   apply (metis mult.commute times_ureal.rep_eq ureal2ereal_inverse)
   apply transfer
-  apply (smt (verit, ccfv_threshold) add.commute add.left_commute ereal_le_add_mono2 min.absorb1 min.absorb2 nle_le)
+  apply (metis (no_types, lifting) ab_semigroup_add_class.add_ac(1) add_increasing add_increasing2 ereal_le_add_self ereal_le_add_self2 min_def)
   apply (metis add.commute plus_ureal.rep_eq ureal2ereal_inject)
   apply (smt (verit, best) atLeastAtMost_iff comm_monoid_add_class.add_0 min.absorb2 plus_ureal.rep_eq 
       ureal2ereal ureal2ereal_inject zero_ureal.rep_eq)
@@ -231,7 +231,7 @@ definition pskip :: "'s prhfun" ("II\<^sub>p") where
 [pfun_defs]: "pskip = prfun_of_rvfun (pskip\<^sub>_f)"
 
 adhoc_overloading
-  uskip pskip
+  uskip \<rightleftharpoons> pskip
 
 term "II::'s hrel"
 term "II::'s prhfun"
@@ -246,7 +246,7 @@ definition passigns :: "('a, 'b) psubst \<Rightarrow> ('a, 'b) prfun" where
 [pfun_defs]: "passigns \<sigma> = prfun_of_rvfun (passigns_f \<sigma>)"
 
 adhoc_overloading
-  uassigns passigns
+  uassigns \<rightleftharpoons> passigns
 
 term "(s := e)::'s prhfun"
 term "(s := e)::'s hrel"
@@ -308,8 +308,8 @@ definition pseqcomp :: "'s prhfun \<Rightarrow> 's prhfun \<Rightarrow> 's prhfu
 consts
   pseqcomp_c :: "'a \<Rightarrow> 'a \<Rightarrow> 'a" (infixl ";" 59)
 adhoc_overloading
-  pseqcomp_c pseqcomp_f and 
-  pseqcomp_c pseqcomp
+  pseqcomp_c \<rightleftharpoons> pseqcomp_f and 
+  pseqcomp_c \<rightleftharpoons> pseqcomp
 
 term "(P::('s, 's) rvfun) ; Q"
 term "(P::'s prhfun) ; Q"
@@ -347,11 +347,11 @@ consts
   parallel_c :: "'a \<Rightarrow> 'b \<Rightarrow> 'c" (infixl "\<parallel>" 58)
 
 adhoc_overloading
-  parallel_c pparallel and 
-  parallel_c pparallel_pp and
-  parallel_c pparallel_fp and
-  parallel_c pparallel_pf and
-  parallel_c Sublist.parallel
+  parallel_c \<rightleftharpoons> pparallel and 
+  parallel_c \<rightleftharpoons> pparallel_pp and
+  parallel_c \<rightleftharpoons> pparallel_fp and
+  parallel_c \<rightleftharpoons> pparallel_pf and
+  parallel_c \<rightleftharpoons> Sublist.parallel
 
 term "((P::('s, 's) rvfun) \<parallel> (Q::('s, 's) rvfun))"
 term "((P::('s, 's) rvfun) \<parallel> (Q::('s, 's) prfun))"

@@ -13,8 +13,8 @@ bundle no_UTP_lattice_syntax
 begin
 
 no_notation
-  bot ("\<top>") and
-  top ("\<bottom>") and
+  Orderings.bot ("\<top>") and
+  Orderings.top ("\<bottom>") and
   inf  (infixl "\<squnion>" 70) and
   sup  (infixl "\<sqinter>" 65) and
   Inf  ("\<Squnion> _" [900] 900) and
@@ -214,39 +214,87 @@ proof -
 qed
 
 subsection \<open> Inverse Iverson Bracket \<close>
-(* Simon: maybe we need to find out a definition for inverse bracket using THE etc. 
-TODO: leave this mechanisation as is now.
-*)
-axiomatization iverson_bracket_inv :: "('s \<Rightarrow> \<real>) \<Rightarrow> 's pred" ("\<^bold>\<langle>_\<^bold>\<rangle>\<^sub>\<I>") where 
-iverson_bracket_inv_def: "(\<^bold>\<langle>N\<^bold>\<rangle>\<^sub>\<I> \<sqsupseteq> (P)) = `(N \<le> \<lbrakk>P\<rbrakk>\<^sub>\<I>\<^sub>e)`"
+text \<open> The inverse bracket of @{text N} holds in the states where @{text N} is
+  positive. It is the predicate @{text R} such that, for every predicate
+  @{text P}, @{text R} implies @{text P} exactly when @{text N} is at most the
+  bracket of @{text P} (@{text iverson_bracket_inv_pos_galois}). Such an @{text R}
+  exists only if @{text "N \<le> 1"}, because @{text R} implies itself while a
+  bracket never exceeds 1, so that law assumes the bound. The definition
+  itself needs no bound. \<close>
+
+definition iverson_bracket_inv :: "('s \<Rightarrow> \<real>) \<Rightarrow> 's pred" ("\<^bold>\<langle>_\<^bold>\<rangle>\<^sub>\<I>") where 
+"iverson_bracket_inv N = (\<lambda>s. N s > 0)"
 
 expr_constructor iverson_bracket_inv
+
+lemma iverson_bracket_inv_gt0: "\<^bold>\<langle>N\<^bold>\<rangle>\<^sub>\<I> = (\<lambda>s. N s > 0)"
+  by (simp add: iverson_bracket_inv_def)
+
+text \<open> The Galois property of the inverse bracket. \<close>
+
+lemma iverson_bracket_inv_pos_galois:
+  assumes "\<And>s. N s \<le> 1"
+  shows "(\<^bold>\<langle>N\<^bold>\<rangle>\<^sub>\<I> \<sqsupseteq> P) = `(N \<le> \<lbrakk>P\<rbrakk>\<^sub>\<I>\<^sub>e)`"
+  unfolding iverson_bracket_inv_def
+  using assms
+  apply (auto simp add: taut_def iverson_bracket_def SEXP_def ref_by_fun_def le_fun_def ref_by_bool_def split: if_splits)
+  apply (smt (verit))+
+  done
+
+text \<open> The corresponding @{text THE} form: the inverse bracket is the unique predicate
+  whose implications are characterised by the bracket, when @{text "N \<le> 1"}. \<close>
+
+lemma iverson_bracket_inv_pos:
+  assumes "\<And>s. N s \<le> 1"
+  shows "\<^bold>\<langle>N\<^bold>\<rangle>\<^sub>\<I> = (THE R. \<forall>P::'s pred. (R \<sqsupseteq> P) = `(N \<le> \<lbrakk>P\<rbrakk>\<^sub>\<I>\<^sub>e)`)"
+proof (rule sym, rule the_equality)
+  show "\<forall>P. (\<^bold>\<langle>N\<^bold>\<rangle>\<^sub>\<I> \<sqsupseteq> P) = `(N \<le> \<lbrakk>P\<rbrakk>\<^sub>\<I>\<^sub>e)`"
+    by (intro allI iverson_bracket_inv_pos_galois assms)
+next
+  fix R assume R: "\<forall>P. (R \<sqsupseteq> P) = `(N \<le> \<lbrakk>P\<rbrakk>\<^sub>\<I>\<^sub>e)`"
+  have E: "\<And>P. (R \<sqsupseteq> P) = (\<^bold>\<langle>N\<^bold>\<rangle>\<^sub>\<I> \<sqsupseteq> P)"
+  proof -
+    fix P show "(R \<sqsupseteq> P) = (\<^bold>\<langle>N\<^bold>\<rangle>\<^sub>\<I> \<sqsupseteq> P)"
+      using R iverson_bracket_inv_pos_galois[of N P, OF assms] by simp
+  qed
+  show "R = \<^bold>\<langle>N\<^bold>\<rangle>\<^sub>\<I>"
+    using E[of R] E[of "\<^bold>\<langle>N\<^bold>\<rangle>\<^sub>\<I>"] by (auto simp add: ref_by_fun_def ref_by_bool_def fun_eq_iff)
+qed
 
 lemma false_0: "\<lbrakk>false\<rbrakk>\<^sub>\<I> = (0)\<^sub>e"
   by (pred_simp)
 
 lemma iverson_bracket_inv_1: "\<^bold>\<langle>(1)\<^sub>e\<^bold>\<rangle>\<^sub>\<I> = true"
-  by (smt (verit, best) SEXP_def false_pred_def iverson_bracket_def iverson_bracket_inv_def le_funI 
-      le_fun_def order_antisym_conv pred_ba.order_eq_iff pred_ba.order_refl ref_by_fun_def 
-      ref_lattice.bot_least ref_lattice.top_greatest ref_preorder.order_refl taut_True taut_def true_pred_def zero_neq_one)
+  by (subst iverson_bracket_inv_gt0) (auto simp add: SEXP_def true_pred_def)
 
 lemma iverson_bracket_inv_0: "\<^bold>\<langle>(0)\<^sub>e\<^bold>\<rangle>\<^sub>\<I> = false"
-  by (smt (verit, ccfv_SIG) SEXP_def false_0 iverson_bracket_inv_def pred_ba.bot.extremum 
-      pred_ba.order_eq_iff taut_def)
+  by (subst iverson_bracket_inv_gt0) (auto simp add: SEXP_def false_pred_def)
 
-lemma iverson_bracket_approximate_inverse: "`N \<le> \<lbrakk>\<^bold>\<langle>N\<^bold>\<rangle>\<^sub>\<I>\<rbrakk>\<^sub>\<I>\<^sub>e`"
-  by (metis SEXP_def iverson_bracket_inv_def pred_ba.order_refl)
+lemma iverson_bracket_approximate_inverse:
+  assumes "\<And>s. N s \<le> 1"
+  shows "`N \<le> \<lbrakk>\<^bold>\<langle>N\<^bold>\<rangle>\<^sub>\<I>\<rbrakk>\<^sub>\<I>\<^sub>e`"
+  using assms by (auto simp add: iverson_bracket_inv_gt0 taut_def iverson_bracket_def SEXP_def)
 
 lemma iverson_bracket_inv_approximate_inverse: "\<^bold>\<langle>\<lbrakk>P\<rbrakk>\<^sub>\<I>\<^bold>\<rangle>\<^sub>\<I> \<sqsupseteq> P"
-  using iverson_bracket_inv_def by (smt (verit, ccfv_SIG) SEXP_def taut_def)
+  by (subst iverson_bracket_inv_gt0)
+     (auto simp add: iverson_bracket_def SEXP_def ref_by_fun_def ref_by_bool_def)
 
 lemma iverson_bracket_inv_N_0:
-  assumes "`N \<ge> 0`"
+  assumes "`N \<ge> 0`" and "\<And>s. N s \<le> 1"
   shows "`\<not>(\<^bold>\<langle>N\<^bold>\<rangle>\<^sub>\<I>)` = `N = 0`"
-  by (smt (verit, best) SEXP_def assms false_pred_def iverson_bracket_approximate_inverse 
-      iverson_bracket_def iverson_bracket_inv_def order_antisym_conv pred_ba.bot.extremum_unique taut_def)
+  using assms by (auto simp add: iverson_bracket_inv_gt0 taut_def SEXP_def order_less_le)
 
-lemma iverson_bracket_inv_mono: "\<lbrakk> `(M \<le> N)` \<rbrakk> \<Longrightarrow> \<^bold>\<langle>M\<^bold>\<rangle>\<^sub>\<I> \<sqsupseteq> \<^bold>\<langle>N\<^bold>\<rangle>\<^sub>\<I>"
-  by (smt (verit) SEXP_def dual_order.trans iverson_bracket_approximate_inverse iverson_bracket_inv_def taut_def)
+lemma iverson_bracket_inv_mono:
+  assumes "`(M \<le> N)`" and "\<And>s. N s \<le> 1"
+  shows "\<^bold>\<langle>M\<^bold>\<rangle>\<^sub>\<I> \<sqsupseteq> \<^bold>\<langle>N\<^bold>\<rangle>\<^sub>\<I>"
+proof -
+  have le: "\<And>s. M s \<le> N s"
+    using assms(1) by (simp add: taut_def SEXP_def)
+  have M1: "\<And>s. M s \<le> 1"
+    using le assms(2) order_trans by blast
+  show ?thesis
+    using le by (auto simp add: iverson_bracket_inv_gt0
+        ref_by_fun_def ref_by_bool_def intro: less_le_trans)
+qed
 
 end
