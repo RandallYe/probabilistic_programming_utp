@@ -1,4 +1,4 @@
-section \<open> (Parametric) Coin flip_t \<close>
+section \<open> (Parametric) Coin @{text "flip_t"} \<close>
 
 theory utp_prob_rel_lattice_coin
   imports 
@@ -10,7 +10,7 @@ unbundle UTP_Syntax
 
 declare [[show_types]]
 
-subsection \<open> Single coin flip_t without time\<close>
+subsection \<open> Single coin @{text "flip_t"} without time\<close>
 
 datatype Tcoin = chead | ctail
 thm "Tcoin.exhaust"
@@ -478,7 +478,7 @@ proof -
     by force
 qed
 
-subsection \<open> Single coin flip_t (variable probability)\<close>
+subsection \<open> Single coin @{text "flip_t"} (variable probability)\<close>
 definition cpflip :: "ureal \<Rightarrow> cstate prhfun" where
 "cpflip p = if\<^sub>p \<guillemotleft>p\<guillemotright> then (c := chead) else (c := ctail)"
 
@@ -664,7 +664,7 @@ lemma cpflip_loop:
   by simp
 
 
-subsection \<open> Coin flip_t with time \<close>
+subsection \<open> Coin @{text "flip_t"} with time \<close>
 alphabet coin_t_state = time +
   coin :: Tcoin
              
@@ -1207,7 +1207,7 @@ next
     using f0 f1 f2 f3 by presburger
 qed
 
-subsection \<open> Single coin flip_t (variable probability) with time \<close>
+subsection \<open> Single coin @{text "flip_t"} (variable probability) with time \<close>
 definition flip_t_p:: "ureal \<Rightarrow> coin_t_state prhfun" where
 "flip_t_p p = if\<^sub>p \<guillemotleft>p\<guillemotright> then (coin := chead) else (coin := ctail)"
 
@@ -1261,7 +1261,6 @@ lemma pt_flip_t_p: "(Pt (flip_t_p p)) = prfun_of_rvfun (pt_flip_t_p_alt p)"
   apply (smt (verit, best) coin_t_state.surjective infsum_0 mult_eq_0_iff time.ext_inject time.update_convs(1))
   defer
   apply (smt (verit, best) coin_t_state.surjective infsum_0 mult_eq_0_iff time.ext_inject time.update_convs(1))
-  apply (meson Tcoin.exhaust)
   apply (meson Tcoin.exhaust)
 proof -
   fix t::\<nat>

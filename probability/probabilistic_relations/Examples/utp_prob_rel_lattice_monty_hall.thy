@@ -144,7 +144,7 @@ lemma INIT_altdef: "INIT = prfun_of_rvfun ((\<lbrakk>p\<^sup>> \<in> {0..2}\<rbr
   apply (simp add: INIT_def INIT_p_def INIT_c_def zero_to_two)
   apply (simp add: pfun_defs)
   apply (simp add: prfun_uniform_dist_altdef')
-  apply (expr_simp_1 add: assigns_r_def)
+  apply (expr_simp_1 add: assigns_r_def p_def c_def m_def)
   apply (rule HOL.arg_cong[where f="prfun_of_rvfun"])
   apply (simp only: fun_eq_iff)
   apply (rule allI)
@@ -223,7 +223,7 @@ lemma INIT_altdef': "INIT = prfun_of_rvfun ((\<lbrakk>p\<^sup>> \<in> {0..2}\<rb
   apply (simp add: INIT_def INIT_p_def INIT_c_def zero_to_two)
   apply (simp add: prfun_uniform_dist_left)
   apply (simp add: prfun_uniform_dist_altdef')
-  apply (expr_simp_1 add: assigns_r_def)
+  apply (expr_simp_1 add: assigns_r_def p_def c_def m_def)
   apply (rule HOL.arg_cong[where f="prfun_of_rvfun"])
   apply (simp only: fun_eq_iff)
   apply (rule allI)
@@ -368,7 +368,7 @@ lemma set_states: "\<forall>s\<^sub>1::mh_state. {s::mh_state. get\<^bsub>p\<^es
     = {s\<^sub>1\<lparr>p\<^sub>v := 0::\<nat>, c\<^sub>v := 0::\<nat>\<rparr>, s\<^sub>1\<lparr>p\<^sub>v := 0::\<nat>, c\<^sub>v := Suc (0::\<nat>)\<rparr>, s\<^sub>1\<lparr>p\<^sub>v := 0::\<nat>, c\<^sub>v := 2::\<nat>\<rparr>,
           s\<^sub>1\<lparr>p\<^sub>v := Suc (0::\<nat>), c\<^sub>v := 0::\<nat>\<rparr>, s\<^sub>1\<lparr>p\<^sub>v := Suc (0::\<nat>), c\<^sub>v := Suc (0::\<nat>)\<rparr>, s\<^sub>1\<lparr>p\<^sub>v := Suc (0::\<nat>), c\<^sub>v := 2::\<nat>\<rparr>,
           s\<^sub>1\<lparr>p\<^sub>v := 2::\<nat>, c\<^sub>v := 0::\<nat>\<rparr>, s\<^sub>1\<lparr>p\<^sub>v := 2::\<nat>, c\<^sub>v := Suc (0::\<nat>)\<rparr>, s\<^sub>1\<lparr>p\<^sub>v := 2::\<nat>, c\<^sub>v := 2::\<nat>\<rparr>}"
-  apply (simp add: lens_defs)
+  apply (simp add: lens_defs p_def c_def m_def)
   apply (simp add: set_eq_iff)
   apply (rule allI)+
   apply (rule iffI)
@@ -449,7 +449,7 @@ definition IMHA_NC_altdef :: "mh_state \<times> mh_state \<Rightarrow> \<real>" 
 
 lemma IMHA_NC_altdef_dist: "is_final_distribution IMHA_NC_altdef"
   apply (simp add: IMHA_NC_altdef_def)
-  apply (simp add: dist_defs expr_defs lens_defs)
+  apply (simp add: dist_defs expr_defs lens_defs p_def c_def m_def)
 proof -
   let ?lhs_1 = "\<lambda>s::mh_state. (if c\<^sub>v s = p\<^sub>v s then 1::\<real> else (0::\<real>)) * (if p\<^sub>v s \<le> (2::\<nat>) then 1::\<real> else (0::\<real>)) * 
         (if c\<^sub>v s \<le> (2::\<nat>) then 1::\<real> else (0::\<real>)) *
@@ -555,7 +555,7 @@ lemma IMHA_NC_altdef: "IMHA_NC = prfun_of_rvfun IMHA_NC_altdef"
   apply (simp add: expr_defs dist_defs)
   apply (subst rvfun_inverse)
   apply (simp add: expr_defs dist_defs)
-  apply (expr_simp_1 add: assigns_r_def)
+  apply (expr_simp_1 add: assigns_r_def p_def c_def m_def)
   apply (rule HOL.arg_cong[where f="prfun_of_rvfun"])
   apply (subst fun_eq_iff, rule allI)
 proof -
@@ -749,9 +749,11 @@ proof -
         \<lparr>m\<^sub>v := (m\<^sub>v (snd x))\<rparr>"
       by (simp add: a1 mod_Suc_eq)
     also have "... = \<lparr>p\<^sub>v = c\<^sub>v (snd x), c\<^sub>v = c\<^sub>v (snd x), m\<^sub>v = (m\<^sub>v (snd x))\<rparr>"
-      by (smt (z3) mh_state.update_convs(3) Suc_mod_eq_add3_mod_numeral a1 a3 a4 
-          add_cancel_left_left divmod_algorithm_code(3) divmod_algorithm_code(4) mod_Suc mod_add_self1 
-          numeral_1_eq_Suc_0 numeral_2_eq_2 one_mod_two_eq_one plus_1_eq_Suc snd_divmod)
+      proof -
+        have "Suc (m\<^sub>v (snd x)) mod 3 = c\<^sub>v (snd x)"
+          using a2 by (elim disjE) (simp_all add: a1)
+        then show ?thesis by simp
+      qed
     also have "... = snd x"
       by (simp add: a4)
     then show "\<lparr>p\<^sub>v = Suc (m\<^sub>v (snd x)) mod (3::\<nat>), c\<^sub>v = Suc (m\<^sub>v (snd x)) mod (3::\<nat>), m\<^sub>v = m\<^sub>v (fst x)\<rparr>
@@ -1284,7 +1286,7 @@ lemma IMHA_C_altdef: "IMHA_C = prfun_of_rvfun IMHA_C_altdef"
   using IMHA_NC_altdef_dist apply (simp add: is_final_distribution_prob is_final_prob_prob)
   apply (simp add: rvfun_assignment_inverse)
   apply (simp add: IMHA_NC_altdef_def IMHA_C_altdef_def)
-  apply (expr_simp_1 add: assigns_r_def)
+  apply (expr_simp_1 add: assigns_r_def p_def c_def m_def)
   apply (rule HOL.arg_cong[where f="prfun_of_rvfun"])
   apply (simp only: fun_eq_iff)
   apply (rule allI)
@@ -1677,7 +1679,7 @@ proof -
     by (expr_simp)
 
   have lhs_3_eq: "\<forall>(s\<^sub>1::mh_state) s::mh_state. ?lhs_3 s\<^sub>1 s = ?lhs_3' s"
-    by (expr_simp_1)
+    by (expr_simp_1 add: p_def c_def m_def)
 
   have lhs_lhs'_eq: "\<forall>(s\<^sub>1::mh_state) s::mh_state. ?lhs s\<^sub>1 s = ?lhs' s"
     by (simp add: c_def m_def p_def)

@@ -428,7 +428,7 @@ lemma fdice_throw_altdef: "rvfun_of_prfun fdice_throw = (\<lbrakk>fd1\<^sup>> \<
   apply (simp)+
   apply (subst rvfun_uniform_dist_altdef)
   apply (simp)+
-  apply (expr_simp_1 add: rel assigns_r_def)
+  apply (expr_simp_1 add: rel assigns_r_def fd1_def fd2_def)
   apply (subst fun_eq_iff)
   apply (rule allI)
 proof -
@@ -674,7 +674,7 @@ proof -
     apply (subst fdice_throw_altdef)
     apply (subst rvfun_inverse)
     apply (simp add: dist_defs)
-    apply (simp add: expr_defs rel lens_defs)
+    apply (simp add: expr_defs rel lens_defs fd1_def fd2_def)
     apply (rule allI)+
     apply (rule conjI)
     apply (simp add: infsum_nonneg iverson_bracket_def)
@@ -699,7 +699,7 @@ proof -
     apply (subst fdice_throw_altdef)
     apply (subst rvfun_inverse)
     apply (simp add: dist_defs)
-    apply (simp add: expr_defs rel lens_defs)
+    apply (simp add: expr_defs rel lens_defs fd1_def fd2_def)
     apply (rule allI)+
     apply (rule conjI)
     apply (simp add: infsum_nonneg prfun_in_0_1')
@@ -1738,7 +1738,7 @@ lemma dice_throw_altdef: "rvfun_of_prfun dice_throw =
   apply (simp)+
   apply (subst rvfun_uniform_dist_altdef)
   apply (simp)+
-  apply (expr_simp_1 add: rel assigns_r_def)
+  apply (expr_simp_1 add: rel assigns_r_def d1_def d2_def t_def)
   apply (subst fun_eq_iff)
   apply (simp only: outcomes1'_card real_ab)
   apply (rule allI)
@@ -1906,7 +1906,7 @@ lemma dice_throw_t: "(Pt dice_throw) = prfun_of_rvfun dice_throw_t_alt"
   apply (simp only: state_t_add_1)
   apply (simp only: dice_throw_altdef)
   apply (simp only: dice_throw_t_alt_def)
-  apply (expr_simp_1)
+  apply (expr_simp_1 add: d1_def d2_def t_def)
   apply (simp only: d1_if_simp d2_if_simp)
   apply (rule HOL.arg_cong[where f="prfun_of_rvfun"])
   apply (simp add: fun_eq_iff)
@@ -2068,7 +2068,7 @@ lemma Ht_is_fp: "\<F> (d1\<^sup>< \<noteq> d2\<^sup><)\<^sub>e (Pt dice_throw) (
   apply (simp add: power_le_one_iff)
   apply (simp only: dice_throw_t_alt_def)
   apply (rule HOL.arg_cong[where f="prfun_of_rvfun"])
-  apply (expr_simp_1)
+  apply (expr_simp_1 add: d1_def d2_def t_def)
   apply (pred_auto)
   apply (simp only: d1_if_simp d2_if_simp)
   defer
@@ -2201,7 +2201,7 @@ lemma Ht_is_fp: "\<F> (d1\<^sup>< \<noteq> d2\<^sup><)\<^sub>e (Pt dice_throw) (
   apply (simp add: power_le_one_iff)
   apply (simp only: dice_throw_t_alt_def)
   apply (rule HOL.arg_cong[where f="prfun_of_rvfun"])
-  apply (expr_simp_1)
+  apply (expr_simp_1 add: d1_def d2_def t_def)
   apply (pred_auto)
   apply (simp only: d1_if_simp d2_if_simp)
   defer
